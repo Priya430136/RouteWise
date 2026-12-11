@@ -1,0 +1,34 @@
+{
+  "version": "1.0.0",
+  "spec": "Spotter Weather-Aware Truck Routing Risk & Load Rules",
+  "boundary_convention": "For overlapping boundaries in the Spotter threshold table, the lower bound of the next higher category is used as the transition point (e.g., 35.0 mph transitions Moderate -> High, 0.25 in/hr rain transitions Moderate -> High, 1.0 in/hr snow transitions Moderate -> High; rain > 1.00 in/hr and snow > 3.00 in/hr are No Travel).",
+  "wind_mph": {
+    "moderate_min": 25.0,
+    "high_min": 35.0,
+    "severe_min": 45.0,
+    "no_travel_min": 55.0
+  },
+  "rain_in_hr": {
+    "moderate_min": 0.1,
+    "high_min": 0.25,
+    "severe_min": 0.5,
+    "severe_max": 1.0
+  },
+  "snow_in_hr": {
+    "moderate_min": 0.5,
+    "high_min": 1.0,
+    "severe_min": 2.0,
+    "severe_max": 3.0
+  },
+  "load_escalation_lbs": {
+    "severe_wind_over_lbs": 30000.0,
+    "high_wind_over_lbs": 40000.0
+  },
+  "risk_scores": {
+    "low": 1,
+    "moderate": 2,
+    "high": 3,
+    "severe": 4,
+    "no_travel": 5
+  }
+}

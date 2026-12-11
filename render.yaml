@@ -1,0 +1,57 @@
+# Render Blueprint — One-click production deployment for RouteWise
+# Deploys PostgreSQL 16 + Django REST API (Gunicorn) + React Static Frontend
+
+databases:
+  - name: routewise-db
+    databaseName: routewise
+    user: routewise_user
+    plan: free
+
+services:
+  - type: web
+    name: routewise-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/v1/health/
+    envVars:
+      - key: DJANGO_ENVIRONMENT
+        value: production
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: DJANGO_ENABLE_THROTTLING
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: routewise-db
+          property: connectionString
+      - key: POSTGRES_SSLMODE
+        value: require
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false # Set to your deployed frontend origin, e.g. https://routewise-web.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: MAPBOX_ACCESS_TOKEN
+        sync: false # Optional: set your Mapbox token to enable Mapbox Directions; otherwise OSRM + Nominatim run automatically
+      - key: OPEN_METEO_BASE_URL
+        value: https://api.open-meteo.com/v1/forecast
+
+  - type: web
+    name: routewise-web
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false # Set to https://routewise-api.onrender.com/api/v1
+      - key: VITE_MAP_TILE_URL
+        value: https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}

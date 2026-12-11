@@ -1,0 +1,1 @@
+"""RouteWise Django applications package."""

@@ -1,0 +1,6 @@
+{
+  "name": "RouteWise — Weather-Aware Truck Routing",
+  "description": "Weather-aware truck routing dashboard that compares routes using real-time forecasts, load-weight risk rules, checkpoint ETAs, and a 48-hour corridor heatmap.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
