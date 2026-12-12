@@ -36,7 +36,7 @@ services:
       MAPBOX_ACCESS_TOKEN: ${MAPBOX_ACCESS_TOKEN:-}
       OPEN_METEO_BASE_URL: ${OPEN_METEO_BASE_URL:-https://api.open-meteo.com/v1/forecast}
     ports:
-      - "8000:8000"
+      - "${BACKEND_HTTP_PORT:-8001}:8000"
     depends_on:
       postgres:
         condition: service_healthy

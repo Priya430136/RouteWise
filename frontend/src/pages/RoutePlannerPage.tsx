@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
@@ -17,13 +17,11 @@ import { CheckpointDetailsTable } from '../components/checkpoints/CheckpointDeta
 import { DashboardEmptyState } from '../components/dashboard/DashboardEmptyState';
 import { DashboardErrorState } from '../components/dashboard/DashboardErrorState';
 import { DashboardSkeleton } from '../components/dashboard/DashboardSkeleton';
-import { CorridorRoutesMap } from '../components/map/CorridorRoutesMap';
 import { LiveMonitoringPanel } from '../components/monitoring/LiveMonitoringPanel';
 import { TripPlannerForm } from '../components/planner/TripPlannerForm';
 import { DecisionIntelligenceBar } from '../components/routes/DecisionIntelligenceBar';
 import { RecommendationBanner } from '../components/routes/RecommendationBanner';
 import { RouteComparisonCards } from '../components/routes/RouteComparisonCards';
-import { WeatherSummaryPanel } from '../components/weather/WeatherSummaryPanel';
 import { APP_CONFIG } from '../config/appConfig';
 import { DEMO_SCENARIOS, type DemoScenarioDefinition } from '../data/demoScenarios';
 import { useLiveMonitoring } from '../hooks/useLiveMonitoring';
@@ -47,6 +45,26 @@ interface LocationState {
 }
 
 type DashboardTab = 'comparison' | 'analytics' | 'monitoring';
+
+const CorridorRoutesMap = lazy(() =>
+  import('../components/map/CorridorRoutesMap').then((m) => ({
+    default: m.CorridorRoutesMap,
+  })),
+);
+
+const WeatherSummaryPanel = lazy(() =>
+  import('../components/weather/WeatherSummaryPanel').then((m) => ({
+    default: m.WeatherSummaryPanel,
+  })),
+);
+
+function AnalysisModuleFallback({ label }: { label: string }) {
+  return (
+    <div className="min-h-32 flex items-center justify-center rounded-xl border border-slate-200 bg-white text-sm text-slate-500">
+      Loading {label}…
+    </div>
+  );
+}
 
 export function RoutePlannerPage() {
   const location = useLocation();
@@ -433,31 +451,33 @@ export function RoutePlannerPage() {
             <RecommendationBanner analysis={effectiveAnalysis} />
 
             {/* 2. Interactive Corridor Map, Weather Heatmap & 0–48h Forecast Slider (Front & Center) */}
-            <CorridorRoutesMap
-              origin={effectiveAnalysis.trip_parameters.origin}
-              destination={effectiveAnalysis.trip_parameters.destination}
-              departureTime={effectiveAnalysis.trip_parameters.departure_time}
-              routes={effectiveAnalysis.routes}
-              heatmapTimestamps={effectiveAnalysis.corridor_heatmap.timestamps}
-              heatmapPoints={effectiveAnalysis.corridor_heatmap.points}
-              hourlyPeaks={hourlyPeaks}
-              forecastHour={forecastHour}
-              forecastMode={forecastMode}
-              selectedRouteId={activeRoute.route_id}
-              selectedCheckpointIndex={selectedCheckpointIndex}
-              onSelectRoute={handleSelectRoute}
-              onSelectCheckpoint={selectCheckpoint}
-              onForecastHourChange={setForecastHour}
-              onForecastModeChange={setForecastMode}
-              liveTelemetry={
-                liveMonitor.session && liveMonitor.session.status === 'active'
-                  ? {
-                      unitId: liveMonitor.session.unit_id,
-                      telemetry: liveMonitor.session.telemetry,
-                    }
-                  : null
-              }
-            />
+            <Suspense fallback={<AnalysisModuleFallback label="interactive map" />}>
+              <CorridorRoutesMap
+                origin={effectiveAnalysis.trip_parameters.origin}
+                destination={effectiveAnalysis.trip_parameters.destination}
+                departureTime={effectiveAnalysis.trip_parameters.departure_time}
+                routes={effectiveAnalysis.routes}
+                heatmapTimestamps={effectiveAnalysis.corridor_heatmap.timestamps}
+                heatmapPoints={effectiveAnalysis.corridor_heatmap.points}
+                hourlyPeaks={hourlyPeaks}
+                forecastHour={forecastHour}
+                forecastMode={forecastMode}
+                selectedRouteId={activeRoute.route_id}
+                selectedCheckpointIndex={selectedCheckpointIndex}
+                onSelectRoute={handleSelectRoute}
+                onSelectCheckpoint={selectCheckpoint}
+                onForecastHourChange={setForecastHour}
+                onForecastModeChange={setForecastMode}
+                liveTelemetry={
+                  liveMonitor.session && liveMonitor.session.status === 'active'
+                    ? {
+                        unitId: liveMonitor.session.unit_id,
+                        telemetry: liveMonitor.session.telemetry,
+                      }
+                    : null
+                }
+              />
+            </Suspense>
 
             {/* 3. Live Load-Weight What-If Simulator & Smart Departure-Window Advisor (Paired directly under Map) */}
             {baseAnalysis && (
@@ -581,10 +601,12 @@ export function RoutePlannerPage() {
               {/* Tab 2: Weather Risk Summary Charts + Checkpoint Details Table */}
               {activeTab === 'analytics' && (
                 <div className="space-y-5">
-                  <WeatherSummaryPanel
-                    route={activeRoute}
-                    onSelectCheckpoint={handleSelectCheckpointAndScroll}
-                  />
+                  <Suspense fallback={<AnalysisModuleFallback label="weather analytics" />}>
+                    <WeatherSummaryPanel
+                      route={activeRoute}
+                      onSelectCheckpoint={handleSelectCheckpointAndScroll}
+                    />
+                  </Suspense>
                   <CheckpointDetailsTable
                     route={activeRoute}
                     selectedCheckpointIndex={selectedCheckpointIndex}

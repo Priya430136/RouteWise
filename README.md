@@ -47,7 +47,7 @@ cp frontend/.env.example frontend/.env
 **Full Stack via Docker (PostgreSQL + Django ASGI + React/Nginx):**
 ```bash
 docker compose up --build
-# Frontend: http://localhost:8080  |  Django API: http://localhost:8000/api/v1/health/
+# Frontend: http://localhost:8080  |  Django API: http://localhost:8001/api/v1/health/
 ```
 
 **Zero-Setup Preview Mode (React + Express API Mirror on Port 3000):**
